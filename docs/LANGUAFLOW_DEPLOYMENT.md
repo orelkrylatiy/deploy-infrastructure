@@ -150,3 +150,18 @@ The three `BOOTSTRAP_ADMIN_*` values must be present in the API shared environme
 Back up PostgreSQL with `pg_dump` on a schedule and before every migration. Back up `/etc/deploy-manager/projects`, both shared directories, and Nginx/systemd configuration. Store backups outside the VPS.
 
 `deploy-manager rollback langua-api` and `deploy-manager rollback langua-web` roll back code separately. A rollback does not undo database changes, messages already sent, or external effects. Keep migrations additive and backward-compatible.
+
+
+## Persistent TutorFlow Ops data
+
+The Langua web artifact uses a legacy SQLite database for the private `/ops` finance dashboard. It must survive immutable release switches. The web project config therefore sets:
+
+```toml
+shared_dirs = [".data"]
+```
+
+Set `TUTORFLOW_OPS_DB_PATH=/var/www/projects/langua-web/shared/.data/tutorflow-ops.sqlite` in the web shared environment file. This keeps the database outside disposable releases.
+
+Before the first deployment with this config, inspect the existing deployment for `.data/tutorflow-ops.sqlite`. If it contains live records, stop or quiesce the web process and use SQLite's backup API (or a consistent offline copy) to place it at the shared path. Do not copy a live WAL database by copying only the main file. Back up the shared database independently; `shared_dirs` is persistence, not backup.
+
+The GitHub deployment artifact excludes `.data/`, so a build-time or local SQLite file cannot overwrite the shared production database.
