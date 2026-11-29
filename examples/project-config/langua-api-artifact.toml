@@ -1,0 +1,10 @@
+[project]
+type = "service"
+delivery = "artifact"
+keep_releases = 10
+healthcheck_url = "http://127.0.0.1:4000/health/ready"
+shared_files = [".env"]
+shared_dirs = []
+
+[service]
+unit = "langua-api.service"
